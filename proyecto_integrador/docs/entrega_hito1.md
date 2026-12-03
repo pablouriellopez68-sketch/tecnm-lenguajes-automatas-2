@@ -8,10 +8,8 @@
 - Ricardo Hernandez Naranjo
 
 **Repositorio:** https://github.com/Juanp-Alvarado/tecnm-lenguajes-automatas-2
-**Tag:** `v0.1-hito1` (tag original del equipo: `e966c9d` en el repo de Juan Pablo)
+**Tag:** `v0.1-hito1`
 **Fecha:** 05/11/2026
-
-> **Nota sobre este fork:** el proyecto se sincronizó desde el repo del equipo después del Hito 1, así que el código de este tag ya incluye avances del Hito 2 (por ejemplo, ya detecta `E02` y `E04`). La sección 2 describe el estado real del equipo al cerrar el Hito 1.
 
 ---
 
@@ -104,6 +102,7 @@ Pruebas propias en `tests/propias/` (7 casos + runner `run_propias.py`; la carpe
 | Contexto | Rol | Especificación | Output | ¿Qué aceptaron, corrigieron o rechazaron? |
 | :--- | :--- | :--- | :--- | :--- |
 | Redactar este documento de entrega con la plantilla del curso | Asistente de documentación técnica (Claude) | Llenar la plantilla a partir del repositorio, sin inventar datos que no pudiera verificar | Borrador con las secciones 1 a 6; dejó marcados como pendientes los datos que no pudo ver | Se aceptó la estructura y la alerta de que el tag apuntaba a un commit viejo. Se completaron las secciones 1 a 4 con salidas reales del equipo. Se verificó el reparto contra los autores de los commits en lugar de asignarlo sin evidencia. |
+| ⚠️ COMPLETAR | | | | |
 
 ## 6. Demo
 
