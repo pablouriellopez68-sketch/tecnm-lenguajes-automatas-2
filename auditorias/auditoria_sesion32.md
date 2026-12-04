@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Asignador directo de temporales a registros  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion32_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> Esta sesión me salió sin errores. En `slot_temporal` entendí que cada temporal ocupa 8 bytes y se guarda hacia abajo desde `%rbp`, por eso `t0` está en `-8`, `t1` en `-16` y la fórmula es `-8 * (N + 1)`.
+>
+> Para sacar el número del nombre lo convertí a mano, dígito por dígito, igual que en la sesión 10: empiezo después de la `t` (`temporal + 1`) y voy haciendo `n * 10 + (*p - '0')`. Si aparece algo que no es dígito, el nombre es inválido y regreso 0. También puse un límite: si el número pasa de 100 millones, regreso 0, porque al multiplicarlo por 8 ya no cabría en un `int`. La versión de la IA usa `atoi`, que no avisa cuando el número es demasiado grande.
+>
+> En `registro_de_trabajo` usé un arreglo con los cuatro registros en orden y revisé que el índice esté entre 0 y 3 antes de usarlo, para no leer fuera del arreglo. Puedo regresar el puntero sin problema porque los textos entre comillas existen durante todo el programa; el `static` solo hace que el arreglo no se vuelva a armar en cada llamada.
 
 ---
 
@@ -88,14 +92,25 @@ const char *registro_de_trabajo(int indice) {
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion32_c.c artesano_sesion32_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 32 - Asignador directo de temporales a registros ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] slot_temporal("t0")                esperado: -8           obtenido: -8           OK
+[ 2] slot_temporal("t7")                esperado: -64          obtenido: -64          OK
+[ 3] slot_temporal("x")                 esperado: 0            obtenido: 0            OK
+[ 4] registro_de_trabajo(0)             esperado: %rax         obtenido: %rax         OK
+[ 5] registro_de_trabajo(3)             esperado: %r11         obtenido: %r11         OK
+[ 6] registro_de_trabajo(4)             esperado: ninguno      obtenido: ninguno      OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion32.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 32 - Asignador directo de temporales a registros ===
