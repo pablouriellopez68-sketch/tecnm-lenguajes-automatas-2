@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Plegado y simplificación de constantes  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion28_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> Esta sesión me salió sin errores, pero tuve que aprender `strtol`, que convierte texto a número y deja un puntero `fin` donde se detuvo. Si después del número todavía queda texto, como en `"12abc"`, no cuenta como entero. Además reviso que el texto empiece con un dígito o con `-`, porque `strtol` también acepta espacios y un `+` al inicio, y el contrato pide enteros completos sin prefijos.
+>
+> El orden de `plegar` fue lo que más pensé: primero, si los dos operandos son números, hago la cuenta; luego reviso las identidades (`x + 0` y `x * 1` se quedan en `x`, y `x * 0` es `0`); y si nada aplica, dejo la instrucción igual.
+>
+> Lo más importante fue la división: nunca se pliega si el divisor es 0, porque el compilador tronaría al intentar hacer la cuenta. También aprendí que `LONG_MIN / -1` truena igual, porque el resultado no cabe en un `long`. Para revisarlo necesité `#include <limits.h>`. La versión de la IA no revisa este caso.
 
 ---
 
@@ -101,14 +105,25 @@ void plegar(char *dst, int cap, const char *res, const char *op, const char *a, 
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion28_c.c artesano_sesion28_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 28 - Plegado de constantes e identidades ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] 3 + 5                              esperado: _t0 = 8      obtenido: _t0 = 8      OK
+[ 2] 2 * 3                              esperado: _t0 = 6      obtenido: _t0 = 6      OK
+[ 3] 7 - 10                             esperado: _t0 = -3     obtenido: _t0 = -3     OK
+[ 4] x + 0                              esperado: _t0 = x      obtenido: _t0 = x      OK
+[ 5] x + y (sin plegar)                 esperado: _t0 = x + y  obtenido: _t0 = x + y  OK
+[ 6] 10 / 0 (no plegar)                 esperado: _t0 = 10 / 0 obtenido: _t0 = 10 / 0 OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion28.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 28 - Plegado de constantes e identidades ===
