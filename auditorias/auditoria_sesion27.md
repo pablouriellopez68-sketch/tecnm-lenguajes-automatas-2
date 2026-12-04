@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Cálculo de desplazamientos base + offset  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion27_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> Esta sesión me salió sin errores, pero tuve que entender por qué no basta con escribir `A[i]`: en memoria, el elemento `i` empieza en el byte `i * ancho`. Por eso el acceso 1D son dos líneas: primero se calcula el offset (`_t0 = i * 4`) y después se lee en ese offset (`_t1 = A[_t0]`).
+>
+> Lo que me ayudó con los temporales fue `int t_off = (*temporales)++;`: guarda el número actual y después aumenta el contador, así cada línea tiene un nombre nuevo y nunca se repite.
+>
+> En 2D lo importante fue el orden: primero `i * filas`, después `+ j` y al final `* ancho`. Así la matriz se "aplana" a una posición y luego se convierte a bytes. Si intercambiara `i` y `j` leería otra celda sin que nadie lo notara. También agregué que el ancho y las filas tengan que ser mayores que cero, porque un elemento de 0 bytes haría que todos los índices lean la misma posición.
 
 ---
 
@@ -95,14 +99,28 @@ int emitir_acceso_2d(char lineas[][64], int max, const char *base, const char *i
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion27_c.c artesano_sesion27_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 27 - Desplazamientos para arreglos 1D y 2D ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] 1D: i * 4                          esperado: _t0 = i * 4  obtenido: _t0 = i * 4  OK
+[ 2] 1D: A[_t0]                         esperado: _t1 = A[_t0] obtenido: _t1 = A[_t0] OK
+[ 3] 2D: i * 3                          esperado: _t0 = i * 3  obtenido: _t0 = i * 3  OK
+[ 4] 2D: offset por ancho
+     esperado: _t2 = _t1 * 4
+     obtenido: _t2 = _t1 * 4
+     -> OK
+[ 5] 2D: M[_t2]                         esperado: _t3 = M[_t2] obtenido: _t3 = M[_t2] OK
+[ 6] base NULL (sin acceso)             esperado: 0            obtenido: 0            OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion27.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 27 - Desplazamientos para arreglos 1D y 2D ===
