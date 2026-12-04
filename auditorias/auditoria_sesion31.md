@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Mapeo de TAC a instrucciones mov/add/sub  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion31_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> `mnemonico` fue un `switch` como el de la sesión 8: `+` es `addq`, `-` es `subq`, `*` es `imulq` y cualquier otro operador es `nop`. Aprendí que la `q` del final significa que la instrucción trabaja con 64 bits.
+>
+> En `ejecutar_tac` aprendí `sscanf`, que es lo contrario de `snprintf`: en lugar de escribir un texto con formato, lo lee y saca los valores. Con el formato `"t%d = %ld %c %ld"`, el cuádruplo `t0 = 4 + 5` se separa en el temporal, los dos números y el operador. Lo que me costó fue el valor que devuelve: dejé ese hueco vacío hasta que conté cuántos valores lee cuando todo está bien, que son 4. Si lee menos, el cuádruplo está mal formado y regreso 0.
+>
+> También usé `%n`, que no lee nada sino que guarda en qué posición se quedó `sscanf`. Si ahí el texto todavía no se acaba, es que sobra basura, como en `"t0 = 4 + 5 basura"`, y también lo rechazo. La versión de la IA no revisa esto y devuelve 9 para ese caso.
 
 ---
 
@@ -96,14 +100,25 @@ long ejecutar_tac(const char *tac) {
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion31_c.c artesano_sesion31_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 31 - Mapeo de TAC a instrucciones mov/add/sub ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] mnemonico('+')                     esperado: addq         obtenido: addq         OK
+[ 2] mnemonico('*')                     esperado: imulq        obtenido: imulq        OK
+[ 3] mnemonico('?')                     esperado: nop          obtenido: nop          OK
+[ 4] ejecutar_tac("t0 = 4 + 5")         esperado: 9            obtenido: 9            OK
+[ 5] ejecutar_tac("t1 = 10 - 25")       esperado: -15          obtenido: -15          OK
+[ 6] ejecutar_tac("t2 = 7 * 6")         esperado: 42           obtenido: 42           OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion31.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 31 - Mapeo de TAC a instrucciones mov/add/sub ===
