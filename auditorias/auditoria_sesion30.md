@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Traductor completo de AST a TAC  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion30_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> Esta sesión me salió sin errores porque junta dos que ya había hecho: la traducción del árbol de la sesión 22 y el plegado de la 28. La diferencia con la 22 es que `traducir` ya no regresa el nombre, sino que lo escribe en un buffer `out`, y ese nombre puede ser un literal (`"6"`), una variable (`"x"`) o un temporal (`"_t0"`).
+>
+> Lo que tuve que entender es cuándo se emite una línea y cuándo no. Después de traducir los dos hijos, si los dos son números hago la cuenta y solo escribo el resultado en `out`, sin generar instrucción. Lo mismo con las identidades: `x + 0` y `x * 1` se quedan en el lado izquierdo (`a`). Solo cuando no se puede plegar pido un temporal nuevo y escribo la línea.
+>
+> Con `x + 2 * 3` lo seguí a mano: el `*` recibe `"2"` y `"3"`, los pliega a `"6"` y no emite nada; luego el `+` recibe `"x"` y `"6"`, no puede plegar y emite `_t0 = x + 6`. Y cuando todo el árbol es constante, como `(2 + 3) * (4 + 5)`, no se emite ninguna línea y el resultado es directamente `45`.
 
 ---
 
@@ -122,14 +126,28 @@ int generar_tac_opt(const Nodo *raiz, char lineas[][64], int max, char *resultad
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion30_c.c artesano_sesion30_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 30 - AST a TAC optimizado de punta a punta ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] x + 2 * 3 (linea)                  esperado: _t0 = x + 6  obtenido: _t0 = x + 6  OK
+[ 2] x + 2 * 3 (resultado)              esperado: _t0          obtenido: _t0          OK
+[ 3] x * y + 2 * 3
+     esperado: _t1 = _t0 + 6
+     obtenido: _t1 = _t0 + 6
+     -> OK
+[ 4] todo constante: sin lineas         esperado: 0            obtenido: 0            OK
+[ 5] todo constante: resultado          esperado: 45           obtenido: 45           OK
+[ 6] x + 0 (identidad)                  esperado: x            obtenido: x            OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion30.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 30 - AST a TAC optimizado de punta a punta ===
