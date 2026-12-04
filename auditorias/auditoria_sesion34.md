@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Configuración de punteros RBP y RSP  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion34_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> Lo que más me costó fue entender de dónde sale la desalineación. Al entrar a la función, el `call` ya empujó 8 bytes, el `push %rbp` empuja otros 8 y la pila queda alineada; luego cada registro callee-saved empuja 8 más. Por eso `empujado = (8 * callee_saved) % 16` solo puede valer 0 u 8, y N tiene que completar el múltiplo de 16. Así, `marco_alineado(8, 1)` da 8, porque 8 + 8 ya son 16.
+>
+> Me equivoqué en el redondeo: sumé `locales - resto` en lugar de `16 - resto`. Confundí cuánto tengo con cuánto me falta para el siguiente múltiplo, y con 8 locales me daba 8 en lugar de 16. Lo corregí haciendo la tabla a mano. También agregué límites para que `8 * callee_saved` y la suma no se desborden; la versión de la IA no los tiene y suma de uno en uno con un `while`.
+>
+> En `epilogo` puse dos espacios después del punto y coma, y aprendí que el harness compara el texto exacto con `strcmp`: un espacio de más ya hace que no coincida. Lo dejé como `"leave; ret"`.
 
 ---
 
@@ -84,14 +88,25 @@ const char *epilogo(void) {
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion34_c.c artesano_sesion34_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 34 - Configuracion de punteros RBP y RSP ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] marco_alineado(0, 0)               esperado: 0            obtenido: 0            OK
+[ 2] marco_alineado(8, 0)               esperado: 16           obtenido: 16           OK
+[ 3] marco_alineado(24, 0)              esperado: 32           obtenido: 32           OK
+[ 4] marco_alineado(8, 1)               esperado: 8            obtenido: 8            OK
+[ 5] marco_alineado(-1, 0)              esperado: -1           obtenido: -1           OK
+[ 6] epilogo()                          esperado: leave; ret   obtenido: leave; ret   OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion34.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 34 - Configuracion de punteros RBP y RSP ===
