@@ -11,7 +11,9 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Manejo de pila ante agotamiento de registros  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion33_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> En `ranuras_derrame` me equivoqué varias veces en la misma línea. Primero puse un `0` entre `vivas` y `registros` en lugar de un operador, y luego puse `>`, que regresa una comparación (1 o 0) y no cuántos sobran. Ahí entendí la diferencia: en el `if` uso `>` para preguntar *si* sobran, y en el `return` uso `-` para calcular *cuántos* sobran. También copié por error una línea de la versión de la IA que usaba una variable `sobran` que en mi función no existía; la cambié por `return 0`, porque si llega ahí es que todos caben. Además rechazo cantidades negativas con -1.
+>
+> `victima_desalojo` me salió a la primera: es una búsqueda del máximo, donde `mejor` empieza en 0 y se actualiza cada vez que encuentro un próximo uso más lejano. Lo que tuve que pensar fue el empate. Si uso `>=`, en `{2, 2, 2}` terminaría en el índice 2; con `>` estricto, `mejor` se queda en 0, que es el índice menor como pide el contrato.
 
 ---
 
@@ -86,14 +88,25 @@ int victima_desalojo(const int *proximos, int n) {
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion33_c.c artesano_sesion33_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 33 - Manejo de pila ante agotamiento de registros ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] ranuras_derrame(12, 8)             esperado: 4            obtenido: 4            OK
+[ 2] ranuras_derrame(10, 8)             esperado: 2            obtenido: 2            OK
+[ 3] ranuras_derrame(3, 8)              esperado: 0            obtenido: 0            OK
+[ 4] victima_desalojo({1,9,4}, 3)       esperado: 1            obtenido: 1            OK
+[ 5] victima_desalojo({2,2,2}, 3)       esperado: 0            obtenido: 0            OK
+[ 6] victima_desalojo(NULL, 0)          esperado: -1           obtenido: -1           OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion33.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 33 - Manejo de pila ante agotamiento de registros ===
