@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Detección de código inalcanzable  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion29_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> Esta sesión me salió sin errores, pero tuve que entender cómo borrar líneas sin usar otro arreglo. Usé dos posiciones: `i` lee cada línea y `escribe` marca dónde va la siguiente que sobrevive. Cuando una línea se queda, la copio a `lineas[escribe]` con `strcpy` y avanzo `escribe`; cuando está muerta, la brinco con `continue` y el hueco se cierra solo.
+>
+> Lo que más pensé fue el orden de la variable `muerto`. Primero reviso si la línea es una etiqueta, porque una etiqueta siempre está viva y termina la zona muerta. Después de copiar la línea reviso si es un `GOTO` o un `RETURN` y apenas ahí marco `muerto = 1`. Así el salto se conserva y solo se borra lo que viene después.
+>
+> También entendí por qué hay que comparar la palabra completa: si solo reviso que la línea empiece con `GOTO`, una variable llamada `GOTOX` se tomaría como salto y se borraría código vivo. Por eso uso una función auxiliar que revisa que después de la palabra venga un espacio o el fin de la línea.
 
 ---
 
@@ -94,14 +98,25 @@ int eliminar_muerto(char lineas[][64], int n) {
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion29_c.c artesano_sesion29_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 29 - Eliminacion de codigo inalcanzable ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] tras GOTO: nuevo tamano            esperado: 4            obtenido: 4            OK
+[ 2] tras GOTO: etiqueta viva           esperado: L1:          obtenido: L1:          OK
+[ 3] tras RETURN: nuevo tamano          esperado: 4            obtenido: 4            OK
+[ 4] tras RETURN: etiqueta viva         esperado: L5:          obtenido: L5:          OK
+[ 5] sin codigo muerto                  esperado: 3            obtenido: 3            OK
+[ 6] lista vacia                        esperado: 0            obtenido: 0            OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion29.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 29 - Eliminacion de codigo inalcanzable ===
