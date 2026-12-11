@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Compilador Modular Funcional Completo  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion40_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> Esta sesión ya traía resueltos los ayudantes (`saltar`, `leer_nombre`, `evaluar`), así que lo mío era `ejecutar_programa`: recorrer las sentencias en orden y decidir qué es cada una. Si empieza con `return` (y lo que sigue no es letra, para que `returnx` no cuente), evalúo lo que va después y termino. Si no, debe ser `nombre = expresion`: leo el nombre, reviso que venga el `=`, evalúo la expresión con `evaluar` y la guardo en la tabla. Si la variable ya existe le cambio el valor; si es nueva la agrego, y si la tabla de 16 ya está llena rechazo el programa en lugar de perder la variable. Al final me salto el `;` y sigo con la siguiente sentencia.
+>
+> Al principio no sabía qué iba en cada hueco y tuve que ir sentencia por sentencia con el ejemplo `x = 5; return x + 3`. Entendí por qué el salto es `p + 6`: son las seis letras de `return`. Me equivoqué en la última línea: puse `*p == fin + 1`, que compara un carácter con un puntero y no compila; lo que había que preguntar era si el carácter actual es `';'`. También borré sin querer toda la celda, incluidos `%%writefile` y los ayudantes, y Colab tomó la función como Python; tuve que volver a pegar la celda completa.
+>
+> Lo que me llevo es que aquí se juntan todas las fases del curso: leer el texto, reconocer sentencias, guardar símbolos y evaluar expresiones.
 
 ---
 
@@ -166,14 +170,25 @@ long ejecutar_programa(const char *fuente) {
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion40_c.c artesano_sesion40_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 40 - Compilador Modular Funcional Completo ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] x = 5; return x + 3                esperado: 8            obtenido: 8            OK
+[ 2] x = 2; y = x * 3; return y - 1     esperado: 5            obtenido: 5            OK
+[ 3] a = 4; b = a * a; return b         esperado: 16           obtenido: 16           OK
+[ 4] return 7                           esperado: 7            obtenido: 7            OK
+[ 5] x = 0; return x                    esperado: 0            obtenido: 0            OK
+[ 6] return z                           esperado: 0            obtenido: 0            OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion40.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 40 - Compilador Modular Funcional Completo ===
