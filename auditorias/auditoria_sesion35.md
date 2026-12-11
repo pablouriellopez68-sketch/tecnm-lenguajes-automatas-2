@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Mapeo a registros RDI, RSI, RDX, RCX, R8, R9  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion35_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> Lo primero que entendí es que los enteros y los flotantes llevan contadores separados: el argumento 3 de tipo `'f'` va en `%xmm3` aunque antes haya enteros. Por eso hice dos tablas fijas, una con los seis registros enteros en el orden de la ABI (`%rdi, %rsi, %rdx, %rcx, %r8, %r9`) y otra con `%xmm0` a `%xmm7`, y con eso `registro_argumento` solo revisa el tipo y el límite de cada banco.
+>
+> Me equivoqué en dos cosas. Al llenar la tabla de flotantes escribí `indice` dentro de las llaves en lugar del nombre del registro entre comillas; esa tabla son textos, no la variable de la función. Y en los dos `if` de adentro puse `indice < 0` en lugar del tamaño de cada banco (`< 6` para enteros y `< 8` para flotantes). Con `< 0` ningún índice válido entraba nunca, porque los negativos ya los había descartado arriba, así que todo habría salido `pila`. Al pegar la corrección también se me encimó una línea sobre otra y tuve que dejar solo la buena.
+>
+> En `en_pila` los enteros son `total - flotantes`, y de cada banco solo se van a la pila los que pasan de su límite. Agregué que devuelva -1 si los números no tienen sentido (negativos o más flotantes que el total); la versión de la IA no lo revisa y da un resultado que parece válido. Además, la IA arma el nombre `%xmmN` en un buffer `static`, y mi versión con la tabla fija no tiene el problema de que dos llamadas seguidas se pisen.
 
 ---
 
@@ -102,14 +106,25 @@ int en_pila(int total, int flotantes) {
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion35_c.c artesano_sesion35_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 35 - Mapeo a registros RDI, RSI, RDX, RCX, R8, R9 ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] registro_argumento(0, 'e')         esperado: %rdi         obtenido: %rdi         OK
+[ 2] registro_argumento(5, 'e')         esperado: %r9          obtenido: %r9          OK
+[ 3] registro_argumento(3, 'f')         esperado: %xmm3        obtenido: %xmm3        OK
+[ 4] registro_argumento(6, 'e')         esperado: pila         obtenido: pila         OK
+[ 5] en_pila(8, 0)                      esperado: 2            obtenido: 2            OK
+[ 6] en_pila(7, 3)                      esperado: 0            obtenido: 0            OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion35.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 35 - Mapeo a registros RDI, RSI, RDX, RCX, R8, R9 ===
