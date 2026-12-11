@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Llamada a ensamblador as y enlazador gcc  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion38_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> `codigo_salida` fue directo: el sistema solo le pasa al shell los 8 bits bajos del retorno de `main`, y eso es `retorno & 0xFF`. Me ayudó entender por qué `-1` da 255: en complemento a dos, los 8 bits bajos de `-1` son todos unos. Y `256` da 0 porque sus 8 bits bajos son ceros.
+>
+> En `simbolos_sin_resolver` recorro la tabla con un puntero, sin copiarla: me salto los espacios, guardo dónde empieza el token, avanzo hasta el siguiente espacio y saco el largo con `p - inicio`. Luego reviso que el penúltimo carácter sea `':'` y el último `'U'`. Pido `largo >= 3` para que `:U` solo, sin nombre, no cuente.
+>
+> Me equivoqué varias veces con los caracteres. Primero puse `' '` en las dos comparaciones del final, y con eso nunca habría contado nada, porque dentro de un token no hay espacios. Luego puse `':'` en las dos, y después `'u'` minúscula; aprendí que en C `'u'` y `'U'` son caracteres distintos. Al pegar una versión también se me regresó el `___` en lugar de `0xFF`. La IA copia la tabla a un buffer de 256 bytes para usar `strtok`, y con tablas largas cuenta de menos; mi versión no tiene ese límite y además revisa `NULL`.
 
 ---
 
@@ -95,14 +99,25 @@ int simbolos_sin_resolver(const char *tabla) {
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion38_c.c artesano_sesion38_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 38 - Llamada a ensamblador as y enlazador gcc ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] codigo_salida(42)                  esperado: 42           obtenido: 42           OK
+[ 2] codigo_salida(256)                 esperado: 0            obtenido: 0            OK
+[ 3] codigo_salida(-1)                  esperado: 255          obtenido: 255          OK
+[ 4] simbolos_sin_resolver("printf:U malloc:U main:T") esperado: 2            obtenido: 2            OK
+[ 5] simbolos_sin_resolver("")          esperado: 0            obtenido: 0            OK
+[ 6] simbolos_sin_resolver("main:T")    esperado: 0            obtenido: 0            OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion38.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 38 - Llamada a ensamblador as y enlazador gcc ===
