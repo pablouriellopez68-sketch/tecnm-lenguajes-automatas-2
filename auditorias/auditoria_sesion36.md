@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Instrucciones cmp, jmp y saltos condicionales  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion36_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> Lo que más tuve que pensar fue la diferencia entre los saltos con signo y sin signo. Con signo se usan `jl`, `jle`, `jg` y `jge` (*less* y *greater*); sin signo, `jb`, `jbe`, `ja` y `jae` (*below* y *above*), porque el mismo patrón de bits se interpreta distinto: `-1` con signo es menor que `1`, pero sin signo es el número más grande. `je` y `jne` no cambian, porque la igualdad no depende del signo. Lo resolví con el operador ternario `con_signo ? ... : ...` en cada comparación de orden.
+>
+> Me equivoqué en dos cosas. En la línea del `<` me faltó cerrar la comilla de `"jb"`, y así no compilaba. En `evaluar_salto` copié las líneas de la IA que usan `d`, pero en mi función `d` no existía y además quedaron recorridas (el `!=` decía `d == 0`). Al final comparé `a` y `b` directo con el operador de C, que ya devuelve 1 o 0. Eso resultó mejor que lo de la IA: ella calcula `a - b` para imitar al `cmp`, y esa resta se desborda con valores extremos como `LONG_MIN`.
+>
+> También revisé el operador `NULL` antes de usar `strcmp`, y respondo `nop` o falso. La IA no lo revisa y su programa truena.
 
 ---
 
@@ -98,14 +102,25 @@ int evaluar_salto(const char *operador, long a, long b) {
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion36_c.c artesano_sesion36_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 36 - Instrucciones cmp, jmp y saltos condicionales ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] salto_para("<", 1)                 esperado: jl           obtenido: jl           OK
+[ 2] salto_para("<", 0)                 esperado: jb           obtenido: jb           OK
+[ 3] salto_para("==", 0)                esperado: je           obtenido: je           OK
+[ 4] evaluar_salto("<", 3, 5)           esperado: 1            obtenido: 1            OK
+[ 5] evaluar_salto(">=", 5, 5)          esperado: 1            obtenido: 1            OK
+[ 6] evaluar_salto("!=", 7, 7)          esperado: 0            obtenido: 0            OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion36.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 36 - Instrucciones cmp, jmp y saltos condicionales ===
