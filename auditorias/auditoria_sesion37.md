@@ -11,7 +11,13 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Conexión de Frontend, TAC y Backend  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion37_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> Lo primero fue armar la plantilla del `.s` con un `#define` partido en varias líneas, una pieza por línea, cada una con su `\n`. Aprendí que dentro de `printf` el `%` de los registros se escribe `%%`, porque un solo `%` lo toma como formato, y que `%s` va dos veces porque el nombre aparece en `.globl` y en la etiqueta.
+>
+> La parte importante del contrato es que si el buffer no alcanza *no se escribe nada*. Por eso primero mido con `snprintf(NULL, 0, ...)`, que no escribe y solo dice cuántos caracteres saldrían, y escribo solo si `largo < cap` (hace falta un byte más para el `'\0'`). La versión de la IA escribe directo y después revisa, así que cuando no cabe devuelve -1, pero deja el buffer con un `.s` cortado.
+>
+> Me equivoqué varias veces en el `#define`. Copié el final del código de la IA (`nombre, nombre, retorno);`) dentro de la plantilla, le faltó la diagonal `\` a `"leave\n"` y dejé una coma después de `"ret\n"`. Aprendí que cada línea del `#define` menos la última necesita la `\`, y que ahí solo va el texto, porque los argumentos se pasan después, en `snprintf`. Al final, la celda no corría porque se me quedó una `}` antes de `%%writefile`: Colab tomó la celda como Python y marcó `unmatched '}'`. Esa primera línea tiene que ir sola.
+>
+> También rechazo un nombre vacío, porque generaría un `.globl` sin símbolo.
 
 ---
 
@@ -91,14 +97,25 @@ int emitir_funcion(const char *nombre, int retorno, char *salida, int cap) {
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion37_c.c artesano_sesion37_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 37 - Conexion de Frontend, TAC y Backend ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] emitir_funcion("main", 7)          esperado: 0            obtenido: 0            OK
+[ 2] salida .globl main                 esperado: 1            obtenido: 1            OK
+[ 3] salida pushq %rbp                  esperado: 1            obtenido: 1            OK
+[ 4] salida movq $7, %rax               esperado: 1            obtenido: 1            OK
+[ 5] emitir_funcion(NULL)               esperado: -1           obtenido: -1           OK
+[ 6] buffer de 16 bytes                 esperado: -1           obtenido: -1           OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion37.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 37 - Conexion de Frontend, TAC y Backend ===
