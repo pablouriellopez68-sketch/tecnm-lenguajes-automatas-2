@@ -11,7 +11,11 @@
 ## 1. Fase 1: El Artesano (Dificultad Manual)
 *Reto:* Inspección de tiempos y fugas de memoria  
 *Describe qué problema o restricción de memoria/sintaxis identificaste al codificar a mano:*
-> ✏️ **PENDIENTE (Pablo):** esta fase es sin IA. Escribe aquí, con tus palabras, en qué te atoraste al programar `artesano_sesion39_c.c` a mano (errores de compilación, punteros, casos que no se te ocurrieron, etc.).
+> En `bloques_arena` lo primero fue calcular cuántos objetos caben en un bloque: `por_bloque = bloque / tamano`. Con 4096 y 32 son 128; 1000 / 128 da 7 bloques llenos, y como sobran objetos hace falta uno más, así que son 8. En lugar de la fórmula `(objetos + k - 1) / k` lo hice en dos pasos: divido y, si el residuo no es cero, sumo un bloque. Así no sumo nada antes de dividir y no se puede desbordar con muchos objetos. También rechazo con -1 un tamaño o un bloque que no sean positivos, y un objeto más grande que el bloque, porque ahí `por_bloque` vale 0 y la división tronaría. Eso es justo lo que le pasa a la versión de la IA.
+>
+> En `fugas_en_log` llevo un contador de reservas vivas: `m` suma y `f` resta, y si el contador baja de cero es que se liberó algo que no estaba reservado, entonces respondo -1. Lo que más pensé fue cómo saber que un token tiene una sola letra: después de la letra tiene que venir un espacio o el fin de la cadena (`p[1]`). Así `malloc` o `mf` se rechazan, mientras que la IA solo mira la primera letra y los acepta.
+>
+> Esta vez salió a la primera: llené los huecos sin errores y el harness dio 6/6. Lo que me sirvió fue hacer a mano la cuenta del caso de 1000 objetos antes de escribir el código.
 
 ---
 
@@ -102,14 +106,25 @@ int fugas_en_log(const char *log) {
 
 ### Salida del harness
 
-Contra la implementación propia de la Fase 1:
+Ejecutado en Google Colab.
+
+Contra la implementación propia de la Fase 1 (`test_artesano`):
 
 ```text
-✏️ PENDIENTE (Pablo): pega aquí la salida de la celda
-!gcc ... harness_sesion39_c.c artesano_sesion39_c.c -o test_artesano && ./test_artesano
+=== AUDITORIA SESION 39 - Inspeccion de tiempos y fugas de memoria ===
+Caso                               esperado:              obtenido:              resultado
+[ 1] bloques_arena(1000, 32, 4096)      esperado: 8            obtenido: 8            OK
+[ 2] bloques_arena(10, 32, 1024)        esperado: 1            obtenido: 1            OK
+[ 3] bloques_arena(0, 32, 4096)         esperado: 0            obtenido: 0            OK
+[ 4] fugas_en_log("m f")                esperado: 0            obtenido: 0            OK
+[ 5] fugas_en_log("m m f")              esperado: 1            obtenido: 1            OK
+[ 6] fugas_en_log("f")                  esperado: -1           obtenido: -1           OK
+
+RESULTADO: 6/6 pruebas superadas
+TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion39.md
 ```
 
-Contra el código devuelto por la IA:
+Contra el código devuelto por la IA (`test_ia`):
 
 ```text
 === AUDITORIA SESION 39 - Inspeccion de tiempos y fugas de memoria ===
